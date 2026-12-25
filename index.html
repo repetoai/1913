@@ -70,6 +70,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 .scenes dd{margin:0;font-size:18px;line-height:1.6}
 .scenes dd small{color:var(--dim);font-size:13px;margin-left:6px}
 .region h3{margin:18px 8px 10px;font-size:13.5px;font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.region h3 small{font-weight:400;color:var(--dim)}
 .region h3::after{content:"";flex:1;height:1px;background:var(--rule)}
 @media (min-width:700px){.scenes{grid-template-columns:1fr 1fr;gap:12px 32px}}
 @media (min-width:1100px){.scenes{grid-template-columns:1fr 1fr 1fr}}
@@ -224,7 +225,7 @@ const SCENES=[
 [["프라하","카프카가 펠리체에게 청혼 편지를 쓴다. 자기와 결혼하면 안 되는 이유를 길게 늘어놓는 편지다."],["베를린","빌헬름 2세가 즉위 25주년을 맞는다. '평화의 황제'라고 불린다."],["파리","뒤샹이 그림을 그만두고 도서관 사서가 된다."],["빈","에곤 실레와 트라클이 번갈아 등장한다.",1],["영국","D. H. 로런스의 『아들과 연인』이 나온다.",1]],
 [["페마른 섬","키르히너가 발트해에서 벗은 사람들과 바다를 그린다."],["하일리겐담","릴케가 해변 휴양지에 머문다."],["마리엔바트","프로이트가 가족과 휴양한다."],["바트 퇼츠","토마스 만이 여름 별장에서 『마의 산』을 쓰기 시작한다."],["프라하","카프카는 결혼을 두고 계속 망설인다."]],
 [["베네치아","트라클이 리도 해변에 선다. 카를 크라우스, 아돌프 로스 일행과 함께다."],["돌로미티","코코슈카와 알마가 산으로 간다."],["영국 헌베이","뒤샹이 누이를 따라가 여름을 보낸다."],["남프랑스","피카소와 마티스가 함께 말을 탄다."],["취리히","사회민주당의 아우구스트 베벨이 죽는다."]],
-[["뮌헨","정신분석 대회에서 프로이트와 융이 마지막으로 마주한다. 릴케와 루 안드레아스살로메도 와 있다."],["빈","카를 크라우스가 시도니 나드헤르니를 만난다."],["빈·베네치아·리바","카프카가 혼자 여행한다. 리바의 요양소에서 스위스 소녀를 만난다."],["베를린","헤르바르트 발덴이 '제1회 독일 가을 살롱'을 연다."],["도르나흐","루돌프 슈타이너가 괴테아눔의 초석을 놓는다."],["영국해협","9월 29일 루돌프 디젤이 여객선에서 사라진다."],["노르웨이","비트겐슈타인이 피오르로 들어간다.",1]],
+[["뮌헨","정신분석 대회에서 프로이트와 융이 마지막으로 마주한다. 릴케와 루 안드레아스살로메도 와 있다."],["빈","카를 크라우스가 시도니 나드헤르니를 만난다."],["빈·베네치아·리바","카프카가 혼자 여행한다. 리바의 요양소에서 스위스 소녀를 만난다."],["베를린","헤르바르트 발덴이 '제1회 독일 가을 살롱'을 연다."],["도르나흐","루돌프 슈타이너가 괴테아눔의 초석을 놓는다."],["영국해협","9월 29일 루돌프 디젤이 여객선에서 사라진다."],["노르웨이","비트겐슈타인이 피오르로 들어간다.",1],["하이델베르크","막스 베버가 논문에서 '세계의 탈주술화'라는 말을 쓴다. 세계에서 마법이 걷히고 모든 것을 계산할 수 있다고 믿는 시대라는 진단이다.",1]],
 [["호허 마이스너","자유독일청년 대회에 젊은이 수천 명이 산에 모인다."],["라이프치히","10월 18일 대(對)나폴레옹 전승 100주년 기념비가 제막된다."],["베를린","루트비히 마이트너가 불타는 도시를 그린다."],["툰 호수","아우구스트 마케가 스위스로 옮겨 가장 밝은 그림을 그린다."],["남태평양행","에밀 놀데가 탐사대를 따라 떠난다."]],
 [["파리","프루스트가 『스완네 집 쪽으로』를 자비로 낸다."],["알제리","알베르 카뮈가 태어난다."],["차베른","알자스에서 독일 장교의 폭언이 정치 사건으로 번진다."],["프라하","펠리체의 친구 그레테 블로흐가 카프카 앞에 나타난다."],["베르됭·알제리","열여덟 살 에른스트 윙거가 가출해 외인부대에 들어간다."]],
 [["피렌체","「모나리자」가 발견된다. 훔친 사람은 루브르에서 일했던 이탈리아인이다."],["파리","뒤샹이 부엌 의자에 자전거 바퀴를 꽂는다. 첫 레디메이드다."],["상트페테르부르크","말레비치가 오페라 무대 막에 검은 사각형을 그린다."],["디트로이트","포드 공장에서 조립 라인이 돌아간다.",1],["뉴욕","신문에 첫 십자말풀이가 실린다.",1],["빈","아르투어 슈니츨러의 섣달그믐 일기로 책이 끝난다.",1]]
@@ -258,7 +259,7 @@ const SLINK={
  "7-3":[["『마의 산』","ko","마의 산"]],
  "8-0":[["카를 크라우스","en","Karl Kraus (writer)"],["아돌프 로스","en","Adolf Loos"]],"8-1":[["코코슈카","en","Oskar Kokoschka"]],"8-2":[["뒤샹","ko","마르셀 뒤샹"]],
  "8-3":[["파블로 피카소","ko"],["조르주 브라크","ko"],["앙리 마티스","ko"]],"8-4":[["아우구스트 베벨","ko"]],
- "9-0":[["루 안드레아스살로메","en","Lou Andreas-Salomé"]],"9-3":[["제1회 독일 가을 살롱","en","Erster Deutscher Herbstsalon"],["헤르바르트 발덴","en","Herwarth Walden"]],"9-6":[["비트겐슈타인","ko","루트비히 비트겐슈타인"]],
+ "9-0":[["루 안드레아스살로메","en","Lou Andreas-Salomé"]],"9-3":[["제1회 독일 가을 살롱","en","Erster Deutscher Herbstsalon"],["헤르바르트 발덴","en","Herwarth Walden"]],"9-6":[["비트겐슈타인","ko","루트비히 비트겐슈타인"]],"9-7":[["막스 베버","ko","막스 베버"],["탈주술화","ko","탈주술화"]],
  "10-0":[["자유독일청년 대회","de","Erster Freideutscher Jugendtag"]],"10-2":[["루트비히 마이트너","en","Ludwig Meidner"]],"10-4":[["에밀 놀데","en","Emil Nolde"]],
  "11-1":[["알베르 카뮈","ko"]],"11-2":[["차베른 사건","en","Zabern Affair"]],"11-3":[["그레테 블로흐","en","Grete Bloch"]],"11-4":[["에른스트 윙거","ko"]],
  "12-0":[["빈첸초 페루자","en","Vincenzo Peruggia"]],"12-1":[["뒤샹 「자전거 바퀴」","en","Bicycle Wheel"]],"12-2":[["「태양에 대한 승리」","en","Victory over the Sun"],["「태양에 대한 승리」 복원 공연 보기","yt","Victory over the Sun opera reconstruction"]],"12-5":[["아르투어 슈니츨러","ko"]]
@@ -298,20 +299,20 @@ const YT={
 };
 /* 1913년의 학문: 사진 없이 글과 링크로 */
 const SCH=[
- ["사회학","막스 베버","논문 「이해사회학의 몇 가지 범주」에서 '세계의 탈주술화'라는 말을 처음 쓴 것으로 알려져 있다. 근대는 세계에서 마법을 걷어 내고 모든 것을 계산할 수 있다고 믿는 시대라는 진단이다.","ko","탈주술화"],
- ["물리학","닐스 보어","전자가 정해진 궤도를 돌며 궤도를 옮길 때만 빛을 흡수하고 내놓는다는 원자 모형을 발표했다. 양자역학의 출발점이다.","ko","보어 모형"],
- ["물리학","헨리 모즐리","원소의 X선 스펙트럼을 재어 원자 번호가 물리적 의미를 가진 수임을 보였고, 주기율표의 빈칸을 바로잡았다.","ko","헨리 모즐리"],
- ["물리학","브래그 부자","결정에서 X선이 회절하는 조건인 브래그 법칙을 세워 X선 결정학의 문을 열었다.","ko","브래그 법칙"],
- ["물리학","헤이커 카메를링 오너스","액체 헬륨을 만들고 극저온에서 물질의 성질을 밝힌 공로로 1913년 노벨 물리학상을 받았다.","ko","헤이커 카메를링 오너스"],
- ["화학","알프레트 베르너","분자 안에서 원자가 입체적으로 결합하는 방식을 밝혀 배위화학을 열었다. 1913년 노벨 화학상.","ko","알프레트 베르너"],
- ["철학","에드문트 후설","『순수 현상학과 현상학적 철학의 이념들 I』을 내어 현상학을 본격적으로 세웠다.","ko","에드문트 후설"],
- ["철학","러셀과 화이트헤드","수리논리학의 기념비 『수학 원리(프린키피아 마테마티카)』 제3권을 냈다.","ko","수학 원리"],
- ["철학","루트비히 비트겐슈타인","논리학 책 서평으로 첫 학술적 글을 발표했다. 가을에는 노르웨이 피오르로 들어가 혼자 논리학을 궁리했다.","ko","루트비히 비트겐슈타인"],
- ["심리학","존 B. 왓슨","'행동주의 선언'으로 불리는 논문 「행동주의자가 보는 심리학」을 발표했다.","ko","존 B. 왓슨"],
- ["생리의학","샤를 리셰","과민성 쇼크 반응인 아나필락시스를 밝힌 공로로 1913년 노벨 생리의학상을 받았다.","ko","샤를 리셰"],
- ["생리의학","니콜라이 아니치코프","토끼 실험으로 동맥경화가 생기는 데 콜레스테롤이 핵심 역할을 한다는 것을 처음 보였다.","en","Nikolay Anichkov"]
+ ["사회학","막스 베버","논문 「이해사회학의 몇 가지 범주」에서 '세계의 탈주술화'라는 말을 처음 쓴 것으로 알려져 있다. 근대는 세계에서 마법을 걷어 내고 모든 것을 계산할 수 있다고 믿는 시대라는 진단이다.","ko","탈주술화","de"],
+ ["물리학","닐스 보어","전자가 정해진 궤도를 돌며 궤도를 옮길 때만 빛을 흡수하고 내놓는다는 원자 모형을 발표했다. 양자역학의 출발점이다.","ko","보어 모형","etc"],
+ ["물리학","헨리 모즐리","원소의 X선 스펙트럼을 재어 원자 번호가 물리적 의미를 가진 수임을 보였고, 주기율표의 빈칸을 바로잡았다.","ko","헨리 모즐리","etc"],
+ ["물리학","브래그 부자","결정에서 X선이 회절하는 조건인 브래그 법칙을 세워 X선 결정학의 문을 열었다.","ko","브래그 법칙","etc"],
+ ["물리학","헤이커 카메를링 오너스","액체 헬륨을 만들고 극저온에서 물질의 성질을 밝힌 공로로 1913년 노벨 물리학상을 받았다.","ko","헤이커 카메를링 오너스","etc"],
+ ["화학","알프레트 베르너","분자 안에서 원자가 입체적으로 결합하는 방식을 밝혀 배위화학을 열었다. 1913년 노벨 화학상.","ko","알프레트 베르너","de"],
+ ["철학","에드문트 후설","『순수 현상학과 현상학적 철학의 이념들 I』을 내어 현상학을 본격적으로 세웠다.","ko","에드문트 후설","de"],
+ ["철학","러셀과 화이트헤드","수리논리학의 기념비 『수학 원리(프린키피아 마테마티카)』 제3권을 냈다.","ko","수학 원리","etc"],
+ ["철학","루트비히 비트겐슈타인","논리학 책 서평으로 첫 학술적 글을 발표했다. 가을에는 노르웨이 피오르로 들어가 혼자 논리학을 궁리했다.","ko","루트비히 비트겐슈타인","de"],
+ ["심리학","존 B. 왓슨","'행동주의 선언'으로 불리는 논문 「행동주의자가 보는 심리학」을 발표했다.","ko","존 B. 왓슨","us"],
+ ["생리의학","샤를 리셰","과민성 쇼크 반응인 아나필락시스를 밝힌 공로로 1913년 노벨 생리의학상을 받았다.","ko","샤를 리셰","fr"],
+ ["생리의학","니콜라이 아니치코프","토끼 실험으로 동맥경화가 생기는 데 콜레스테롤이 핵심 역할을 한다는 것을 처음 보였다.","en","Nikolay Anichkov","ru"]
 ];
-const schHTML=()=>`<h3 class="bk">1913년의 학문</h3><div class="sch">`+SCH.map(s=>`<a href="${W(s[3],s[4])}" target="_blank" rel="noopener"><small>${s[0]}</small><b>${s[1]} ↗</b><span>${s[2]}</span></a>`).join("")+`</div><h3 class="bk">사진과 자료</h3>`;
+const schHTML=r=>{const S=SCH.filter(s=>!r||s[5]===r); return S.length?`<h3 class="bk">1913년의 학문 <small>글과 링크</small></h3><div class="sch">`+S.map(s=>`<a href="${W(s[3],s[4])}" target="_blank" rel="noopener"><small>${s[0]}</small><b>${s[1]} ↗</b><span>${s[2]}</span></a>`).join("")+`</div><h3 class="bk">사진과 자료</h3>`:"";};
 /* ── 세기의 여름: 달별 ── */
 function buildSummer(){
   if(built.s) return; built.s=1;
@@ -335,7 +336,7 @@ function buildWorld(){
   $("#tchips").innerHTML=`<button data-t="" aria-pressed="true">전체</button>`+TORDER.map(t=>`<button data-t="${t}" aria-pressed="false">${THEMES[t]}</button>`).join("");
   $("#regions").innerHTML=Object.keys(REGIONS).map(r=>{
     const ids=ITEMS.map((it,i)=>i).filter(i=>ITEMS[i].r===r).sort((a,b)=>TORDER.indexOf(ITEMS[a].th[0])-TORDER.indexOf(ITEMS[b].th[0])||a-b);
-    return `<section class="region" id="rg-${r}" data-k="${r}"><h2>${REGIONS[r]}<small></small></h2><p class="ql">${RINTRO[r]}</p><div class="walls">`+ids.map(i=>`<button class="tile" data-i="${i}"><img src="${ITEMS[i].s?"img":"t"}/${ITEMS[i].f}.jpg" width="${ITEMS[i].w}" height="${ITEMS[i].h}" alt="" loading="lazy" decoding="async"><span>${esc(ITEMS[i].t)}${who(ITEMS[i])}<i>${esc(ITEMS[i].y)}</i></span></button>`).join("")+`</div></section>`;
+    return `<section class="region" id="rg-${r}" data-k="${r}"><h2>${REGIONS[r]}<small></small></h2><p class="ql">${RINTRO[r]}</p><div class="slot"></div><div class="walls">`+ids.map(i=>`<button class="tile" data-i="${i}"><img src="${ITEMS[i].s?"img":"t"}/${ITEMS[i].f}.jpg" width="${ITEMS[i].w}" height="${ITEMS[i].h}" alt="" loading="lazy" decoding="async"><span>${esc(ITEMS[i].t)}${who(ITEMS[i])}<i>${esc(ITEMS[i].y)}</i></span></button>`).join("")+`</div></section>`;
   }).join("");
   filter("");
 }
@@ -368,9 +369,9 @@ function filter(t,r){
   L.world=[];
   $("#mixed").hidden=!!rsel; $("#regions").hidden=!rsel;
   if(!rsel){ /* 전체: 주제별로 묶고 그 안에서 나라를 섞는다 */
-    $("#mixed").innerHTML=(tsel?[tsel]:TORDER).map(th=>{
+    $("#mixed").innerHTML=(tsel?"":`<section class="region"><h2>1913년의 생각<small>12명</small></h2><p class="ql">사진으로 남지 않는 것들입니다. 베버의 탈주술화, 보어의 원자, 후설의 현상학, 행동주의 선언이 모두 이 해에 나왔습니다.</p>${schHTML().replace(/<h3.*?<\/h3>/g,"")}</section>`)+(tsel?[tsel]:TORDER).map(th=>{
       const ids=mixed(all.filter(i=>tsel?ok(i):ITEMS[i].th[0]===th)); if(!ids.length) return "";
-      return `<section class="region"><h2>${THEMES[th]}<small>${ids.length}장</small></h2><p class="ql">${TINTRO[th]}</p>${th==="sci"?schHTML():""}<div class="walls">`+ids.map(i=>{ L.world.push({i}); const it=ITEMS[i];
+      return `<section class="region"><h2>${THEMES[th]}<small>${ids.length}장</small></h2><p class="ql">${TINTRO[th]}</p>${th==="sci"&&tsel?schHTML():""}<div class="walls">`+ids.map(i=>{ L.world.push({i}); const it=ITEMS[i];
         return `<button class="tile" data-n="${L.world.length-1}"><img src="${it.s?"img":"t"}/${it.f}.jpg" width="${it.w}" height="${it.h}" alt="" loading="lazy" decoding="async"><span>${esc(it.t)}${who(it)}<i>${REGIONS[it.r]} · ${esc(it.y)}</i></span></button>`; }).join("")+`</div></section>`;
     }).join("");
   }else{
@@ -378,6 +379,7 @@ function filter(t,r){
       const shown=sec.dataset.k===rsel; let n=0;
       sec.querySelectorAll(".tile").forEach(el=>{ const o=ok(+el.dataset.i); el.hidden=!o; if(o){n++; if(shown){L.world.push({i:+el.dataset.i}); el.dataset.n=L.world.length-1;}} });
       sec.classList.toggle("empty",!n||!shown); sec.querySelector("h2 small").textContent=n+"장";
+      sec.querySelector(".slot").innerHTML=shown&&(!tsel||tsel==="sci")?schHTML(sec.dataset.k):"";
     });
   }
 }
