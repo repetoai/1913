@@ -125,7 +125,12 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 #lb .pic{cursor:zoom-in;padding:8px}
 #lb .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--rule);background:var(--wall)}
 #lb .bar span{flex:1;text-align:center;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
-#lbClose{padding:0 14px;height:40px;border:1px solid var(--rule);border-radius:10px;font-size:14px}
+#lbClose{padding:0 14px;height:46px;border:1px solid var(--rule);border-radius:12px;font-size:14px;color:var(--dim)}
+#lb .bar{gap:10px;padding:10px 12px}
+#lb .bar .nav{width:auto;min-width:96px;height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--seal);color:#fff;font-size:17px;font-weight:700;box-shadow:0 3px 10px #2c6c9e55}
+#lb .bar .nav:hover{filter:brightness(1.08)}
+#lb .bar .nav:disabled{background:var(--rule);color:#fff;box-shadow:none;opacity:1}
+@media (min-width:760px){#lb .bar .nav{min-width:130px;height:50px;font-size:18px}}
 
 @media (min-width:760px) and (min-aspect-ratio:1/1){
   #lb .body{flex-direction:row}
@@ -195,7 +200,7 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 
 <div id="lb" role="dialog" aria-label="크게 보기">
   <div class="body" id="lbBody"></div>
-  <div class="bar"><button class="nav" id="lbPrev" aria-label="앞 사진">←</button><span id="lbCount"></span><button id="lbClose">닫기</button><button class="nav" id="lbNext" aria-label="다음 사진">→</button></div>
+  <div class="bar"><button class="nav" id="lbPrev" aria-label="이전 사진">← 이전</button><span id="lbCount"></span><button id="lbClose">닫기</button><button class="nav" id="lbNext" aria-label="다음 사진">다음 →</button></div>
 </div>
 
 <script>
