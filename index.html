@@ -144,6 +144,28 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
   #lb .body{flex-direction:row}.cap{flex:0 0 40%;max-height:none;border-top:0;border-left:1px solid var(--rule);padding:10px 14px}
   .cap h2{font-size:18px}.txt{font-size:14.5px}
 }
+/* 검색: 넓은 화면은 머리글 오른쪽에 늘 보이고, 좁은 화면은 단추를 눌러 한 줄을 편다 */
+.find{position:relative;grid-column:1/-1;display:none}
+.finding .find{display:block}
+.find input{width:100%;height:42px;padding:0 42px 0 16px;border:1px solid var(--rule);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-size:16px;appearance:none}
+.find input::placeholder{color:var(--dim);opacity:1}
+.find button{position:absolute;right:3px;top:3px;width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;color:var(--dim)}
+.find button[hidden]{display:none}
+#qo{justify-self:end;min-width:42px;height:42px;padding:0;border:1px solid var(--rule);border-radius:999px;font-size:13px;font-weight:600;color:var(--seal);display:grid;place-items:center}
+#qo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#qo span,.finding #qo svg{display:none}.finding #qo span{display:block}
+@media (min-width:760px){.find{display:block;grid-column:auto;justify-self:end;width:min(300px,100%)}#qo{display:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#hits mark{background:var(--sky);color:var(--paper);border-radius:2px;padding:0 1px}
+#hits .tile span b{display:block;font-weight:400;font-size:12.5px;color:#e6eef5;margin-top:4px}
+#hits h2 q{quotes:"‘" "’"}
+#hits .sch{margin-bottom:14px}
+.sc{background:var(--wall);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
+.sc small{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--seal)}
+.sc p{margin:2px 0 0;font-size:15.5px;line-height:1.55}
+.sc button,.none button{margin-top:8px;padding:5px 12px;border:1px solid var(--rule);border-radius:999px;font-size:13.5px;font-weight:600;color:var(--seal);background:var(--wall)}
+.sc button:hover,.none button:hover{border-color:var(--seal)}
+.none{margin:0 8px}.none p{margin:6px 0 4px;color:var(--dim);max-width:36em}.none button{margin-right:6px}
 /* 좁은 휴대폰: 글자를 조금 줄여 두 줄 벽을 지킨다 */
 @media (max-width:420px){
   .tabs button{padding:8px 16px;font-size:15.5px}
@@ -161,6 +183,11 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
       <button data-view="summer">세기의 여름</button>
       <button data-view="world">확장판</button>
     </nav>
+    <button id="qo" aria-label="검색 열기" aria-expanded="false" aria-controls="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>닫기</span></button>
+    <form class="find" id="find" role="search">
+      <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="인물, 작품, 도시 검색" aria-label="사진첩 검색">
+      <button type="button" id="qx" aria-label="검색어 지우기" hidden>×</button>
+    </form>
   </header>
 
   <section class="view" id="summer">
@@ -196,6 +223,11 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
       <div id="regions" hidden></div>
     </div>
   </section>
+
+  <section class="view" id="hits" aria-label="검색 결과">
+    <div class="scroll" id="hscroll"></div>
+  </section>
+  <div class="sr" id="hsay" role="status"></div>
 </div>
 
 <div id="lb" role="dialog" aria-label="크게 보기">
@@ -248,7 +280,7 @@ const TORDER=Object.keys(THEMES);
 const who=it=>/촬영자 미상|작자 미상/.test(it.b)?"":`<em>${esc(it.b)}</em>`;
 const note=it=>YT[it.t]?" ♪":"";
 const tileHTML=(i,n)=>{const it=ITEMS[i]; return `<button class="tile" data-n="${n}"><img src="${it.s?"img":"t"}/${it.f}.jpg" width="${it.w}" height="${it.h}" alt="" loading="lazy" decoding="async"><span>${esc(it.t)}${who(it)}<i>${esc(it.y)}</i></span></button>`;};
-const L={summer:[],world:[]};   // 크게 보기에서 넘길 순서
+const L={summer:[],world:[],hits:[]};   // 크게 보기에서 넘길 순서
 let view="", lbi=0, built={};
 
 /* 그림을 싣지 못한 사람과 작품은 위키백과로 잇는다 */
@@ -428,8 +460,112 @@ $("#lbPrev").onclick=()=>openLb(lbi-1); $("#lbNext").onclick=()=>openLb(lbi+1); 
 $("#lbBody").addEventListener("click",e=>{ if(e.target.closest(".pic")) $("#lb").classList.toggle("solo"); });
 let tx=null,ty=0; $("#lb").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 $("#lb").addEventListener("touchend",e=>{ if(tx===null) return; const d=e.changedTouches[0].clientX-tx, v=e.changedTouches[0].clientY-ty; tx=null; if(Math.abs(d)>60&&Math.abs(d)>Math.abs(v)*1.5) openLb(lbi+(d<0?1:-1)); },{passive:true});
+/* ── 검색: 사진, 달별 장면, 1913년의 학문 카드를 함께 찾는다 ── */
+/* 띄어쓰기와 문장 부호를 뺀 글자열 t, 원문 위치 p, 낱말 첫 글자 표시 w */
+const norm=s=>{ const o=String(s).normalize("NFC"), N={o,t:"",p:[],w:[]}; let w=true;
+  for(let i=0;i<o.length;i++){ if(/[\s\p{P}\p{S}]/u.test(o[i])){ w=true; continue; } N.t+=o[i].toLowerCase()[0]; N.p.push(i); N.w.push(w); w=false; } return N; };
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", JUNG="ㅏ,ㅐ,ㅑ,ㅒ,ㅓ,ㅔ,ㅕ,ㅖ,ㅗ,ㅗㅏ,ㅗㅐ,ㅗㅣ,ㅛ,ㅜ,ㅜㅓ,ㅜㅔ,ㅜㅣ,ㅠ,ㅡ,ㅡㅣ,ㅣ".split(","), JONG=",ㄱ,ㄲ,ㄱㅅ,ㄴ,ㄴㅈ,ㄴㅎ,ㄷ,ㄹ,ㄹㄱ,ㄹㅁ,ㄹㅂ,ㄹㅅ,ㄹㅌ,ㄹㅍ,ㄹㅎ,ㅁ,ㅂ,ㅂㅅ,ㅅ,ㅆ,ㅇ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ".split(",");
+const jamo=s=>[...s].map(c=>{ const n=c.charCodeAt(0)-44032; return n>=0&&n<11172?CHO[n/588|0]+JUNG[(n%588)/28|0]+JONG[n%28]:c; }).join("");
+/* 한 글자 이름(빈, 융, 벤, 만)은 뒤에 조사만 붙은 낱말에서 찾는다 */
+const JOSA=new Set(["","은","는","이","가","을","를","의","에","에서","에서는","에게","에는","과","와","로","으로","도","만","까지","부터","보다","처럼","행","이나"]);
+const ALIAS={"비엔나":["빈"],"서울":["경성"],"경성":["서울"],"한양":["경성","서울"],"한성":["경성","서울"],"인천":["제물포"],"북경":["베이징"],"상해":["상하이"],"남경":["난징"],"동경":["도쿄"],"몽고":["몽골"],"쇤베르그":["쇤베르크"],"페테르스부르크":["페테르부르크"],"상트페테르스부르크":["상트페테르부르크"],"손문":["쑨원"],"노신":["루쉰"]};
+/* loose: 아직 치는 중인 마지막 글자(카프카를 치는 도중의 '캎')를 자모로 맞춘다 */
+function hit(N,q,loose){
+  const base=loose?q.slice(0,-1):q, J=loose?jamo(q.slice(-1)):"", one=q.length===1&&/[가-힣]/.test(q);
+  for(let i=N.t.indexOf(base);i>=0&&i<N.t.length;i=N.t.indexOf(base,i+1)){
+    let e=i+base.length;
+    if(loose){ const two=N.t.substr(e,2); if(!two||!jamo(two).startsWith(J)) continue; e+=jamo(two[0]).length>=J.length?1:2; }
+    if(!N.w[i]&&(/^\d/.test(q)&&/\d/.test(N.t[i-1])||one)) continue;
+    if(N.w.slice(i+1,e).includes(true)&&!(N.w[i]&&q.length>2)) continue;
+    if(one&&!loose){ let k=e; while(k<N.t.length&&!N.w[k]) k++; if(!JOSA.has(N.t.slice(e,k))) continue; }
+    return [i,e];
+  }
+  return null;
+}
+let DOCS=null;
+function docs(){
+  if(DOCS) return DOCS;
+  const f=(k,s)=>({k,n:norm(s)}), book={}; BOOK.forEach(b=>book[b[2]]=b);
+  const photo=ITEMS.map((it,i)=>{ const b=book[i], q=it.t==="「자화상」"?QBY[it.b]:QUOTE[it.t];
+    return {i,b,f:[f("t",it.t),f("b",it.b),f("c",it.c),...(b?[f("c",b[3]),f("x",b[0]+"월")]:[]),...(q?[f("c",q[0]),f("c",q[1]+" · "+q[2])]:[]),...(YT[it.t]||[]).map(x=>f("c",x[0])),f("x",it.y),f("x",REGIONS[it.r]),...it.th.map(t=>f("x",THEMES[t]))]}; });
+  const scene=SCENES.flatMap((a,m)=>a.map((x,j)=>({m:m+1,j,x,f:[f("t",x[0]),f("c",x[1]),f("x",(m+1)+"월"),...(SLINK[(m+1)+"-"+j]||[]).map(l=>f("x",l[0]))]})));
+  const sch=SCH.map(s=>({s,f:[f("h",s[0]),f("t",s[1]),f("c",s[2]),f("x",s[4]),f("x",REGIONS[s[5]]),f("x","1913년의 생각, 1913년의 학문")]}));
+  return DOCS={photo,scene,sch};
+}
+/* 붙여 쓴 말 그대로, 없으면 띄어 쓴 낱말이 모두 있는 것 */
+function match(d,sets,loose){
+  for(const words of sets){
+    const got=words.map((w,k)=>{ const r=[]; [w,...(ALIAS[w]||[])].forEach(a=>d.f.forEach(x=>{ const h=hit(x.n,a,loose&&k===words.length-1); if(h) r.push({x,h}); })); return r; });
+    if(got.every(r=>r.length)) return {hits:got.flat(),top:got.every(r=>r.some(o=>o.x.k==="t"||o.x.k==="b"))};
+  }
+  return null;
+}
+function search(raw){
+  const words=raw.normalize("NFC").split(/\s+/).map(w=>norm(w).t).filter(Boolean), last=words.length-1;
+  if(last>=0){ const cut=words[last].replace(/[ㄱ-ㅣ]+$/,""); if(cut||last>0||words[0].length===1) cut?words[last]=cut:words.pop(); }  // 'ㅋ'처럼 덜 친 끝 자모
+  if(!words.length) return null;
+  const sets=words.length>1?[[words.join("")],words]:[words], D=docs();
+  for(const loose of [false,true]){
+    const run=a=>a.map(d=>({d,m:match(d,sets,loose)})).filter(r=>r.m), out={photo:run(D.photo),scene:run(D.scene),sch:run(D.sch)};
+    if(out.photo.length||out.scene.length||out.sch.length||loose) return out;
+  }
+}
+/* 찾은 말에 표시. around를 주면 그 앞뒤만 잘라 보인다 */
+function mark(r,k,s,around){
+  const n=norm(s); let R=r.m.hits.filter(o=>o.x.k===k&&o.x.n.o===n.o).map(o=>[o.x.n.p[o.h[0]],o.x.n.p[o.h[1]-1]+1]).sort((a,b)=>a[0]-b[0]);
+  let at=around&&R.length?Math.max(0,R[0][0]-14):0, end=around?Math.min(n.o.length,at+46):n.o.length, h=at?"…":"";
+  const stop=end; R.forEach(([a,b])=>{ if(a<at||b>stop) return; h+=esc(n.o.slice(at,a))+"<mark>"+esc(n.o.slice(a,b))+"</mark>"; at=b; });
+  return h+esc(n.o.slice(at,end))+(end<n.o.length?"…":"");
+}
+function hitTile(r){
+  const it=ITEMS[r.d.i], b=r.d.b, c=!r.m.top&&r.m.hits.find(o=>o.x.k==="c");
+  L.hits.push(b?{i:r.d.i,n:b[3],k:b[1],m:b[0]}:{i:r.d.i});
+  return `<button class="tile" data-n="${L.hits.length-1}"><img src="${it.s?"img":"t"}/${it.f}.jpg" width="${it.w}" height="${it.h}" alt="" loading="lazy" decoding="async"><span>${mark(r,"t",it.t)}${who(it)&&`<em>${mark(r,"b",it.b)}</em>`}<i>${REGIONS[it.r]} · ${esc(it.y)}</i>${c?`<b>${mark(r,"c",c.x.n.o,true)}</b>`:""}</span></button>`;
+}
+function draw(raw,R){
+  L.hits=[];
+  const top=R.photo.filter(r=>r.m.top), more=R.photo.filter(r=>!r.m.top), sum=[[R.photo.length,"사진 ","장"],[R.scene.length,"장면 ","개"],[R.sch.length,"글 ","개"]].filter(x=>x[0]).map(x=>x[1]+x[0]+x[2]).join(" · ");
+  const wall=(a,h)=>a.length?`<h3 class="bk">${h} <small>${a.length}장</small></h3><div class="walls">${a.map(hitTile).join("")}</div>`:"";
+  $("#hscroll").innerHTML=`<section class="region"><h2><q>${esc(raw)}</q><small>${sum}</small></h2>`+(sum?
+    wall(top,"제목과 인물에서 찾은 사진")+
+    (R.sch.length?`<h3 class="bk">1913년의 생각 <small>${R.sch.length}개</small></h3><div class="sch">`+R.sch.map(r=>{ const s=r.d.s; return `<a href="${W(s[3],s[4])}" target="_blank" rel="noopener"><small>${mark(r,"h",s[0])}</small><b>${mark(r,"t",s[1])} ↗</b><span>${mark(r,"c",s[2])}</span></a>`; }).join("")+`</div>`:"")+
+    (R.scene.length?`<h3 class="bk">책의 장면 <small>${R.scene.length}개</small></h3><div class="sch">`+R.scene.map(r=>{ const {x,m,j}=r.d; return `<div class="sc"><small>${m}월 · ${mark(r,"t",x[0])}</small><p>${mark(r,"c",x[1])}</p>${lk(SLINK[m+"-"+j])}<button data-m="${m}">${m}월 보기 →</button></div>`; }).join("")+`</div>`:"")+
+    wall(more,"설명과 분류에서 찾은 사진")
+   :`<div class="none"><p>맞는 사진이나 글이 없습니다. 이름의 일부만 써 보거나, 영어 이름은 한글로 바꿔 보세요. 띄어쓰기는 달라도 됩니다.</p>${["카프카","나혜석","봄의 제전","경성","탈주술화"].map(w=>`<button data-q="${w}">${w}</button>`).join("")}</div>`)+`</section>`;
+  $("#hscroll").scrollTop=0;
+  $("#hsay").textContent=sum?`검색 결과 ${sum}`:"검색 결과가 없습니다";
+}
+/* 검색을 시작한 자리를 기억했다가 검색어를 지우면 그대로 돌아간다 */
+let base=null, drawn="";
+const lay=()=>document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===view));
+function closeHits(){
+  if(view!=="hits") return; view=base.v; drawn=""; lay(); $("#hscroll").innerHTML=""; $("#hsay").textContent="";
+  $("#"+view+" .scroll").scrollTop=base.top; L.hits=[];
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view));
+}
+function runFind(){
+  const raw=$("#q").value.trim(), R=raw?search(raw):null; $("#qx").hidden=!$("#q").value;
+  if(!raw) return closeHits();
+  if(!R||raw===drawn) return;
+  if(view!=="hits"){ base={v:view,top:$("#"+view+" .scroll").scrollTop}; view="hits"; lay(); document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed","false")); }
+  drawn=raw; draw(raw,R);
+}
+function openFind(on){ document.querySelector("header").classList.toggle("finding",on); $("#qo").setAttribute("aria-expanded",on); $("#qo").setAttribute("aria-label",on?"검색 닫기":"검색 열기"); }
+const setFind=(v,focus)=>{ $("#q").value=v; runFind(); if(focus) $("#q").focus(); };
+$("#qo").onclick=()=>{ const on=!document.querySelector("header").classList.contains("finding"); openFind(on); on?$("#q").focus():setFind(""); };
+$("#qx").onclick=()=>setFind("",true);
+$("#q").addEventListener("input",runFind);
+$("#q").addEventListener("keydown",e=>{ if(e.key==="Escape"&&!e.isComposing){ e.preventDefault(); $("#q").value?setFind(""):(openFind(false),$("#q").blur()); } });
+$("#find").addEventListener("submit",e=>{ e.preventDefault(); runFind(); $("#q").blur(); });
+$("#hscroll").addEventListener("touchmove",()=>$("#q").blur(),{passive:true});
+$("#hscroll").addEventListener("click",e=>{
+  const t=e.target.closest(".tile"), m=e.target.closest("[data-m]"), w=e.target.closest("[data-q]");
+  if(t){ $("#q").blur(); openLb(+t.dataset.n); } else if(m){ show("summer"); setTimeout(()=>jumpMonth(m.dataset.m,false),60); } else if(w) setFind(w.dataset.q);
+});
 /* ── 두 갈래 오가기 ── */
 function show(v,month){
+  if(view==="hits") closeHits();
+  $("#q").value=""; $("#qx").hidden=true; openFind(false);
   view=v; $("#lb").classList.remove("on");
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id===v));
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===v));
