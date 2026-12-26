@@ -160,6 +160,9 @@ header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10
 #hits .tile span b{display:block;font-weight:400;font-size:12.5px;color:#e6eef5;margin-top:4px}
 #hits h2 q{quotes:"‘" "’"}
 #hits .sch{margin-bottom:14px}
+.scs{display:grid;grid-template-columns:1fr;gap:8px;margin:0 8px 14px}
+@media (min-width:700px){.scs{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){.scs{grid-template-columns:1fr 1fr 1fr}}
 .sc{background:var(--wall);border:1px solid var(--rule);border-radius:8px;padding:12px 14px}
 .sc small{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--seal)}
 .sc p{margin:2px 0 0;font-size:15.5px;line-height:1.55}
@@ -470,13 +473,14 @@ const jamo=s=>[...s].map(c=>{ const n=c.charCodeAt(0)-44032; return n>=0&&n<1117
 const JOSA=new Set(["","은","는","이","가","을","를","의","에","에서","에서는","에게","에는","과","와","로","으로","도","만","까지","부터","보다","처럼","행","이나"]);
 const ALIAS={"비엔나":["빈"],"서울":["경성"],"경성":["서울"],"한양":["경성","서울"],"한성":["경성","서울"],"인천":["제물포"],"북경":["베이징"],"상해":["상하이"],"남경":["난징"],"동경":["도쿄"],"몽고":["몽골"],"쇤베르그":["쇤베르크"],"페테르스부르크":["페테르부르크"],"상트페테르스부르크":["상트페테르부르크"],"손문":["쑨원"],"노신":["루쉰"]};
 /* loose: 아직 치는 중인 마지막 글자(카프카를 치는 도중의 '캎')를 자모로 맞춘다 */
-function hit(N,q,loose){
+function hit(N,q,loose,spaced){
   const base=loose?q.slice(0,-1):q, J=loose?jamo(q.slice(-1)):"", one=q.length===1&&/[가-힣]/.test(q);
   for(let i=N.t.indexOf(base);i>=0&&i<N.t.length;i=N.t.indexOf(base,i+1)){
     let e=i+base.length;
     if(loose){ const two=N.t.substr(e,2); if(!two||!jamo(two).startsWith(J)) continue; e+=jamo(two[0]).length>=J.length?1:2; }
     if(!N.w[i]&&(/^\d/.test(q)&&/\d/.test(N.t[i-1])||one)) continue;
-    if(N.w.slice(i+1,e).includes(true)&&!(N.w[i]&&q.length>2)) continue;
+    if(N.w.slice(i+1,e).includes(true)&&!(N.w[i]&&(spaced||q.length>2))) continue;
+    if(q==="빈"&&/^빈벽/.test(N.t.slice(i))) continue;  // 도시 빈이 아니라 비어 있는 벽
     if(one&&!loose){ let k=e; while(k<N.t.length&&!N.w[k]) k++; if(!JOSA.has(N.t.slice(e,k))) continue; }
     return [i,e];
   }
@@ -495,7 +499,7 @@ function docs(){
 /* 붙여 쓴 말 그대로, 없으면 띄어 쓴 낱말이 모두 있는 것 */
 function match(d,sets,loose){
   for(const words of sets){
-    const got=words.map((w,k)=>{ const r=[]; [w,...(ALIAS[w]||[])].forEach(a=>d.f.forEach(x=>{ const h=hit(x.n,a,loose&&k===words.length-1); if(h) r.push({x,h}); })); return r; });
+    const got=words.map((w,k)=>{ const r=[]; [w,...(ALIAS[w]||[])].forEach(a=>d.f.forEach(x=>{ const h=hit(x.n,a,loose&&k===words.length-1,words===sets[0]&&sets.length>1); if(h) r.push({x,h}); })); return r; });
     if(got.every(r=>r.length)) return {hits:got.flat(),top:got.every(r=>r.some(o=>o.x.k==="t"||o.x.k==="b"))};
   }
   return null;
@@ -529,7 +533,7 @@ function draw(raw,R){
   $("#hscroll").innerHTML=`<section class="region"><h2><q>${esc(raw)}</q><small>${sum}</small></h2>`+(sum?
     wall(top,"제목과 인물에서 찾은 사진")+
     (R.sch.length?`<h3 class="bk">1913년의 생각 <small>${R.sch.length}개</small></h3><div class="sch">`+R.sch.map(r=>{ const s=r.d.s; return `<a href="${W(s[3],s[4])}" target="_blank" rel="noopener"><small>${mark(r,"h",s[0])}</small><b>${mark(r,"t",s[1])} ↗</b><span>${mark(r,"c",s[2])}</span></a>`; }).join("")+`</div>`:"")+
-    (R.scene.length?`<h3 class="bk">책의 장면 <small>${R.scene.length}개</small></h3><div class="sch">`+R.scene.map(r=>{ const {x,m,j}=r.d; return `<div class="sc"><small>${m}월 · ${mark(r,"t",x[0])}</small><p>${mark(r,"c",x[1])}</p>${lk(SLINK[m+"-"+j])}<button data-m="${m}">${m}월 보기 →</button></div>`; }).join("")+`</div>`:"")+
+    (R.scene.length?`<h3 class="bk">책의 장면 <small>${R.scene.length}개</small></h3><div class="scs">`+R.scene.map(r=>{ const {x,m,j}=r.d; return `<div class="sc"><small>${m}월 · ${mark(r,"t",x[0])}</small><p>${mark(r,"c",x[1])}</p>${lk(SLINK[m+"-"+j])}<button data-m="${m}">${m}월 보기 →</button></div>`; }).join("")+`</div>`:"")+
     wall(more,"설명과 분류에서 찾은 사진")
    :`<div class="none"><p>맞는 사진이나 글이 없습니다. 이름의 일부만 써 보거나, 영어 이름은 한글로 바꿔 보세요. 띄어쓰기는 달라도 됩니다.</p>${["카프카","나혜석","봄의 제전","경성","탈주술화"].map(w=>`<button data-q="${w}">${w}</button>`).join("")}</div>`)+`</section>`;
   $("#hscroll").scrollTop=0;
